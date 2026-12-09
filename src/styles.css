@@ -30,3 +30,7 @@
 @media(max-width:700px){.contact-card{padding:16px}.contact-form{grid-template-columns:1fr}.contact-wide{grid-column:auto}.contact-record-top{align-items:flex-start;flex-direction:column}}
 
 .contact-actions{display:flex;flex-wrap:wrap;gap:10px}.contact-actions a{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;border:1px solid #cbd8ce;color:#17644b;text-decoration:none;font-size:13px;font-weight:800;background:#f8fbf8}
+
+.topbar-actions{display:flex;align-items:center;gap:8px}.settings-button{border:1px solid #d7e3d9;border-radius:999px;padding:9px 13px;background:#fff;color:#205b45;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.settings-page{padding-top:4px}.settings-page .contact-card{margin-top:14px}
+@media(max-width:520px){.topbar-actions{gap:5px}.settings-button,.language{padding:8px 10px;font-size:12px}}
