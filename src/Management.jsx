@@ -60,6 +60,9 @@ export default function Management({ supabase, user, profile, lang }) {
   const [beneficiary, setBeneficiary] = useState({ beneficiary_code: '', area: '', support_type: 'food', support_date: today(), notes: '' })
   const [activity, setActivity] = useState({ title_bn: '', title_en: '', details_bn: '', details_en: '', activity_date: today(), published: true })
   const [volunteer, setVolunteer] = useState({ full_name: '', contact_phone: '', area: '', availability: '' })
+  const [reportFrom, setReportFrom] = useState(new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10))
+  const [reportTo, setReportTo] = useState(today())
+  const [reportMessage, setReportMessage] = useState('')
 
   async function load() {
     if (!supabase || !user) return
@@ -111,11 +114,52 @@ export default function Management({ supabase, user, profile, lang }) {
   const expenseTotal = (rows.expenses || []).reduce((sum, row) => sum + Number(row.amount_bdt || 0), 0)
   const money = (n) => new Intl.NumberFormat(lang === 'bn' ? 'bn-BD' : 'en-BD', { maximumFractionDigits: 2 }).format(n)
 
+  const inPeriod = (value) => value >= reportFrom && value <= reportTo
+  const reportDonations = (rows.donations || []).filter((r) => inPeriod(r.received_on || ''))
+  const reportExpenses = (rows.expenses || []).filter((r) => inPeriod(r.spent_on || ''))
+  const reportBeneficiaries = (rows.beneficiaries || []).filter((r) => inPeriod(r.support_date || ''))
+  const reportIncome = reportDonations.reduce((s, r) => s + Number(r.amount_bdt || 0), 0)
+  const reportOutgo = reportExpenses.reduce((s, r) => s + Number(r.amount_bdt || 0), 0)
+  const reportBalance = reportIncome - reportOutgo
+  const makeReportText = () => lang === 'bn'
+    ? `শাহেরা ফাউন্ডেশন\\nমানবতার সেবায়, মানুষের পাশে।\\n\\nআয়-ব্যয়ের প্রতিবেদন: ${reportFrom} থেকে ${reportTo}\\nমোট অনুদান/আয়: ৳ ${money(reportIncome)}\\nমোট ব্যয়: ৳ ${money(reportOutgo)}\\nএই সময়ের নিট অবশিষ্ট: ৳ ${money(reportBalance)}\\nসহায়তা পেয়েছেন: ${money(reportBeneficiaries.length)} জন\\n\\nপ্রতিটি অনুদান ও ব্যয়ের হিসাব সংরক্ষণ করা হয়। সহযোগিতার জন্য ধন্যবাদ।\\n#ShaheraFoundation #মানবতার_সেবায়`
+    : `SHAHERA FOUNDATION\\nServing humanity, standing beside people.\\n\\nIncome & Expense Report: ${reportFrom} to ${reportTo}\\nTotal donations/income: BDT ${money(reportIncome)}\\nTotal expenses: BDT ${money(reportOutgo)}\\nNet balance for this period: BDT ${money(reportBalance)}\\nPeople supported: ${money(reportBeneficiaries.length)}\\n\\nAll donations and expenses are recorded. Thank you for your support.\\n#ShaheraFoundation`
+  async function shareReport() {
+    const text = makeReportText()
+    setReportMessage('')
+    try {
+      if (navigator.share) await navigator.share({ title: 'Shahera Foundation — Income & Expense Report', text })
+      else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text)
+        setReportMessage(lang === 'bn' ? 'পোস্টের লেখা কপি হয়েছে। Facebook/WhatsApp-এ পেস্ট করুন।' : 'Report copied. Paste it into Facebook/WhatsApp.')
+      } else setReportMessage(text)
+    } catch (error) {
+      if (error?.name !== 'AbortError') setReportMessage(lang === 'bn' ? 'শেয়ার করা যায়নি। আবার চেষ্টা করুন।' : 'Could not share. Please try again.')
+    }
+  }
+
   return <section className="management">
     <div className="management-head"><div><span className="eyebrow">{t.management}</span><h2>{admin ? t.management : t.requests}</h2></div><button className="outline" onClick={load}>{busy ? t.loading : '↻'}</button></div>
     <nav className="module-tabs">
       {['requests', 'activities', ...(admin ? ['donations','expenses','beneficiaries','volunteers','members'] : [])].map((key) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => setTab(key)}>{t[key]}</button>)}
     </nav>
+
+    {admin && <section className="social-report">
+      <div><span className="eyebrow">{lang === 'bn' ? 'স্বচ্ছতার প্রতিবেদন' : 'TRANSPARENCY REPORT'}</span><h3>{lang === 'bn' ? 'সোশ্যাল মিডিয়ায় আয়–ব্যয়ের হিসাব' : 'Share income & expense report'}</h3></div>
+      <div className="report-dates">
+        <label>{lang === 'bn' ? 'শুরুর তারিখ' : 'From'}<input type="date" value={reportFrom} max={reportTo} onChange={(e) => setReportFrom(e.target.value)} /></label>
+        <label>{lang === 'bn' ? 'শেষের তারিখ' : 'To'}<input type="date" value={reportTo} min={reportFrom} onChange={(e) => setReportTo(e.target.value)} /></label>
+      </div>
+      <div className="report-summary">
+        <div><small>{lang === 'bn' ? 'মোট আয়' : 'Income'}</small><strong>৳ {money(reportIncome)}</strong></div>
+        <div><small>{lang === 'bn' ? 'মোট ব্যয়' : 'Expenses'}</small><strong>৳ {money(reportOutgo)}</strong></div>
+        <div><small>{lang === 'bn' ? 'নিট অবশিষ্ট' : 'Net balance'}</small><strong>৳ {money(reportBalance)}</strong></div>
+        <div><small>{lang === 'bn' ? 'সহায়তা পেয়েছেন' : 'People supported'}</small><strong>{money(reportBeneficiaries.length)}</strong></div>
+      </div>
+      <button className="primary" onClick={shareReport}>{lang === 'bn' ? 'পোস্ট তৈরি ও শেয়ার করুন' : 'Create & share post'}</button>
+      <p className="hint">{lang === 'bn' ? 'শেয়ার বাটনে চাপলে ফোনের শেয়ার অপশন খুলবে। Facebook, WhatsApp বা অন্য মাধ্যমে পোস্ট করতে পারবেন।' : 'The share button opens your phone share options. Choose Facebook, WhatsApp, or another app.'}</p>
+      {reportMessage && <p className="notice" role="status">{reportMessage}</p>}
+    </section>}
 
     {tab === 'requests' && <div className="module-panel">
       <h3>{t.send}</h3>
