@@ -55,8 +55,8 @@ export default function Management({ supabase, user, profile, lang }) {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [request, setRequest] = useState({ request_type: 'food', area: '', description: '' })
-  const [donation, setDonation] = useState({ donor_label: '', amount_bdt: '', received_on: today(), note: '' })
-  const [expense, setExpense] = useState({ amount_bdt: '', spent_on: today(), category: '', description: '' })
+  const [donation, setDonation] = useState({ donor_name: '', donor_phone: '', donor_address: '', donor_type: 'ব্যক্তি', payment_method: 'নগদ', transaction_reference: '', amount_bdt: '', received_on: today(), note: '' })
+  const [expense, setExpense] = useState({ amount_bdt: '', spent_on: today(), category: '', description: '', paid_to_name: '', paid_to_phone: '', paid_to_address: '', payment_method: 'নগদ', transaction_reference: '', receipt_reference: '' })
   const [beneficiary, setBeneficiary] = useState({ beneficiary_code: '', area: '', support_type: 'food', support_date: today(), notes: '' })
   const [activity, setActivity] = useState({ title_bn: '', title_en: '', details_bn: '', details_en: '', activity_date: today(), published: true })
   const [volunteer, setVolunteer] = useState({ full_name: '', contact_phone: '', area: '', availability: '' })
@@ -178,22 +178,33 @@ export default function Management({ supabase, user, profile, lang }) {
 
     {admin && tab === 'donations' && <div className="module-panel">
       <div className="money-summary"><div><small>{t.totalIn}</small><strong>৳ {money(donationTotal)}</strong></div><div><small>{t.balance}</small><strong>৳ {money(donationTotal-expenseTotal)}</strong></div></div>
-      <h3>{t.addDonation}</h3><form onSubmit={(e) => {e.preventDefault(); insert('donations',{...donation,amount_bdt:Number(donation.amount_bdt)},()=>setDonation({donor_label:'',amount_bdt:'',received_on:today(),note:''}))}}>
-        <label>{t.donor}<input value={donation.donor_label} onChange={(e)=>setDonation({...donation,donor_label:e.target.value})}/></label>
+      <h3>{t.addDonation}</h3><form onSubmit={(e) => {e.preventDefault(); insert('donations',{...donation, donor_label: donation.donor_name || 'নাম প্রকাশে অনিচ্ছুক', amount_bdt:Number(donation.amount_bdt)},()=>setDonation({donor_name:'',donor_phone:'',donor_address:'',donor_type:'ব্যক্তি',payment_method:'নগদ',transaction_reference:'',amount_bdt:'',received_on:today(),note:''}))}}>
+        <label>{lang === 'bn' ? 'কে অনুদান দিয়েছেন (নাম)' : 'Donor name'}<input value={donation.donor_name} onChange={(e)=>setDonation({...donation,donor_name:e.target.value})} placeholder={lang === 'bn' ? 'নাম প্রকাশে অনিচ্ছুক হলে ফাঁকা রাখুন' : 'Leave blank for anonymous donation'}/></label>
+        <label>{lang === 'bn' ? 'দাতার ধরন' : 'Donor type'}<select value={donation.donor_type} onChange={(e)=>setDonation({...donation,donor_type:e.target.value})}><option>ব্যক্তি</option><option>প্রতিষ্ঠান</option><option>সংগঠন</option><option>অন্যান্য</option></select></label>
+        <label>{lang === 'bn' ? 'মোবাইল নম্বর' : 'Phone number'}<input value={donation.donor_phone} onChange={(e)=>setDonation({...donation,donor_phone:e.target.value})}/></label>
+        <label>{lang === 'bn' ? 'ঠিকানা/এলাকা' : 'Address/area'}<input value={donation.donor_address} onChange={(e)=>setDonation({...donation,donor_address:e.target.value})}/></label>
+        <label>{lang === 'bn' ? 'টাকা গ্রহণের মাধ্যম' : 'Payment method'}<select value={donation.payment_method} onChange={(e)=>setDonation({...donation,payment_method:e.target.value})}><option>নগদ</option><option>ব্যাংক</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>অন্যান্য</option></select></label>
+        <label>{lang === 'bn' ? 'লেনদেন/রসিদ নম্বর' : 'Transaction/receipt reference'}<input value={donation.transaction_reference} onChange={(e)=>setDonation({...donation,transaction_reference:e.target.value})}/></label>
         <label>{t.amount}<input type="number" min="0.01" step="0.01" required value={donation.amount_bdt} onChange={(e)=>setDonation({...donation,amount_bdt:e.target.value})}/></label>
         <label>{t.date}<input type="date" required value={donation.received_on} onChange={(e)=>setDonation({...donation,received_on:e.target.value})}/></label>
-        <label>{t.note}<input value={donation.note} onChange={(e)=>setDonation({...donation,note:e.target.value})}/></label><button className="primary" disabled={busy}>{t.save}</button>
-      </form><Records rows={rows.donations} render={(r)=><><b>৳ {money(Number(r.amount_bdt))}</b><span>{r.donor_label || '—'} · {r.received_on}</span><small>{r.note}</small></> } empty={t.empty}/>
+        <label>{t.note}<textarea value={donation.note} onChange={(e)=>setDonation({...donation,note:e.target.value})}/></label><button className="primary" disabled={busy}>{t.save}</button>
+      </form><Records rows={rows.donations} render={(r)=><><b>৳ {money(Number(r.amount_bdt))}</b><span>{r.donor_name || r.donor_label || 'নাম প্রকাশে অনিচ্ছুক'} · {r.received_on}</span><small>{[r.donor_phone,r.donor_address,r.payment_method,r.transaction_reference,r.note].filter(Boolean).join(' · ')}</small></> } empty={t.empty}/>
     </div>}
 
     {admin && tab === 'expenses' && <div className="module-panel">
       <div className="money-summary"><div><small>{t.totalOut}</small><strong>৳ {money(expenseTotal)}</strong></div><div><small>{t.balance}</small><strong>৳ {money(donationTotal-expenseTotal)}</strong></div></div>
-      <h3>{t.addExpense}</h3><form onSubmit={(e)=>{e.preventDefault();insert('expenses',{...expense,amount_bdt:Number(expense.amount_bdt)},()=>setExpense({amount_bdt:'',spent_on:today(),category:'',description:''}))}}>
+      <h3>{t.addExpense}</h3><form onSubmit={(e)=>{e.preventDefault();insert('expenses',{...expense,amount_bdt:Number(expense.amount_bdt)},()=>setExpense({amount_bdt:'',spent_on:today(),category:'',description:'',paid_to_name:'',paid_to_phone:'',paid_to_address:'',payment_method:'নগদ',transaction_reference:'',receipt_reference:''}))}}>
         <label>{t.amount}<input type="number" min="0.01" step="0.01" required value={expense.amount_bdt} onChange={(e)=>setExpense({...expense,amount_bdt:e.target.value})}/></label>
         <label>{t.date}<input type="date" required value={expense.spent_on} onChange={(e)=>setExpense({...expense,spent_on:e.target.value})}/></label>
         <label>{t.category}<input required value={expense.category} onChange={(e)=>setExpense({...expense,category:e.target.value})}/></label>
-        <label>{t.description}<input required value={expense.description} onChange={(e)=>setExpense({...expense,description:e.target.value})}/></label><button className="primary" disabled={busy}>{t.save}</button>
-      </form><Records rows={rows.expenses} render={(r)=><><b>৳ {money(Number(r.amount_bdt))}</b><span>{r.category} · {r.spent_on}</span><small>{r.description}</small></> } empty={t.empty}/>
+        <label>{lang === 'bn' ? 'কাকে টাকা দেওয়া হয়েছে (দোকান/ব্যক্তি)' : 'Paid to (vendor/person)'}<input required value={expense.paid_to_name} onChange={(e)=>setExpense({...expense,paid_to_name:e.target.value})}/></label>
+        <label>{lang === 'bn' ? 'গ্রহীতার মোবাইল' : 'Payee phone'}<input value={expense.paid_to_phone} onChange={(e)=>setExpense({...expense,paid_to_phone:e.target.value})}/></label>
+        <label>{lang === 'bn' ? 'দোকান/গ্রহীতার ঠিকানা' : 'Vendor/payee address'}<input value={expense.paid_to_address} onChange={(e)=>setExpense({...expense,paid_to_address:e.target.value})}/></label>
+        <label>{lang === 'bn' ? 'টাকা দেওয়ার মাধ্যম' : 'Payment method'}<select value={expense.payment_method} onChange={(e)=>setExpense({...expense,payment_method:e.target.value})}><option>নগদ</option><option>ব্যাংক</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>অন্যান্য</option></select></label>
+        <label>{lang === 'bn' ? 'লেনদেন নম্বর' : 'Transaction reference'}<input value={expense.transaction_reference} onChange={(e)=>setExpense({...expense,transaction_reference:e.target.value})}/></label>
+        <label>{lang === 'bn' ? 'রসিদ/ভাউচার নম্বর' : 'Receipt/voucher number'}<input value={expense.receipt_reference} onChange={(e)=>setExpense({...expense,receipt_reference:e.target.value})}/></label>
+        <label>{t.description}<textarea required value={expense.description} onChange={(e)=>setExpense({...expense,description:e.target.value})}/></label><button className="primary" disabled={busy}>{t.save}</button>
+      </form><Records rows={rows.expenses} render={(r)=><><b>৳ {money(Number(r.amount_bdt))}</b><span>{r.category} · {r.spent_on} · {r.paid_to_name || '—'}</span><small>{[r.paid_to_phone,r.paid_to_address,r.payment_method,r.transaction_reference,r.receipt_reference,r.description].filter(Boolean).join(' · ')}</small></> } empty={t.empty}/>
     </div>}
 
     {admin && tab === 'beneficiaries' && <div className="module-panel"><h3>{t.addBeneficiary}</h3>
