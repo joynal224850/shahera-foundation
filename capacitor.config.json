@@ -1,0 +1,8 @@
+{
+  "appId": "org.shahera.foundation",
+  "appName": "Shahera Foundation",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

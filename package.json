@@ -1,0 +1,25 @@
+{
+  "name": "shahera-foundation",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "cap:sync": "cap sync android",
+    "cap:add:android": "cap add android"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.57.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "@capacitor/core": "7.4.3",
+    "@capacitor/android": "7.4.3"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.7.0",
+    "vite": "6.3.5",
+    "@capacitor/cli": "7.4.3"
+  }
+}
