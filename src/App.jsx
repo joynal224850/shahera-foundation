@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
-import Management from './Management.jsx'
+import Management from './Management.jsx'\nimport Market from './Market.jsx'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -207,7 +207,7 @@ function App() {
           <section className="stats-grid">
             {stats.map(([label, value]) => <article className="stat-card" key={label}><span>{label}</span><strong>{value}</strong></article>)}
           </section>
-          <Management supabase={supabase} user={session.user} profile={profile} lang={lang} />
+          <Management supabase={supabase} user={session.user} profile={profile} lang={lang} />\n          {isAdmin && <Market supabase={supabase} user={session.user} lang={lang} />}
           {isAdmin && (
             <section className="admin-card">
               <div className="section-heading"><div><span className="eyebrow">{t.admin}</span><h2>{t.members}</h2></div><button className="outline" onClick={loadMembers}>↻</button></div>
