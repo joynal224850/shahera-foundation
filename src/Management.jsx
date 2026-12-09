@@ -122,10 +122,10 @@ export default function Management({ supabase, user, profile, lang }) {
   const reportOutgo = reportExpenses.reduce((s, r) => s + Number(r.amount_bdt || 0), 0)
   const reportBalance = reportIncome - reportOutgo
   const reportByCategory = reportExpenses.reduce((acc, row) => { const key = row.category || (lang === 'bn' ? 'অন্যান্য' : 'Other'); acc[key] = (acc[key] || 0) + Number(row.amount_bdt || 0); return acc }, {})
-  const categoryLines = Object.entries(reportByCategory).map(([key, value]) => \`• \${key}: ৳ \${money(value)}\`).join('\n')
+  const categoryLines = Object.entries(reportByCategory).map(([key, value]) => `• ${key}: ৳ ${money(value)}`).join('\n')
   const makeReportText = () => lang === 'bn'
-    ? \`শাহেরা ফাউন্ডেশন\nমানবতার সেবায়, মানুষের পাশে।\n\nআয়-ব্যয়ের প্রতিবেদন: \${reportFrom} থেকে \${reportTo}\nমোট অনুদান/আয়: ৳ \${money(reportIncome)}\nমোট ব্যয়: ৳ \${money(reportOutgo)}\nখাতভিত্তিক ব্যয়:\n\${categoryLines || '• তথ্য নেই'}\nএই সময়ের নিট অবশিষ্ট: ৳ \${money(reportBalance)}\nসহায়তা পেয়েছেন: \${money(reportBeneficiaries.length)} জন\n\nপ্রতিটি অনুদান ও ব্যয়ের হিসাব সংরক্ষণ করা হয়। সহযোগিতার জন্য ধন্যবাদ।\n#ShaheraFoundation #মানবতার_সেবায়\`
-    : \`SHAHERA FOUNDATION\nServing humanity, standing beside people.\n\nIncome & Expense Report: \${reportFrom} to \${reportTo}\nTotal donations/income: BDT \${money(reportIncome)}\nTotal expenses: BDT \${money(reportOutgo)}\nExpense breakdown:\n\${categoryLines || '• No records'}\nNet balance for this period: BDT \${money(reportBalance)}\nPeople supported: \${money(reportBeneficiaries.length)}\n\nAll donations and expenses are recorded. Thank you for your support.\n#ShaheraFoundation\`
+    ? `শাহেরা ফাউন্ডেশন\nমানবতার সেবায়, মানুষের পাশে।\n\nআয়-ব্যয়ের প্রতিবেদন: ${reportFrom} থেকে ${reportTo}\nমোট অনুদান/আয়: ৳ ${money(reportIncome)}\nমোট ব্যয়: ৳ ${money(reportOutgo)}\nখাতভিত্তিক ব্যয়:\n${categoryLines || '• তথ্য নেই'}\nএই সময়ের নিট অবশিষ্ট: ৳ ${money(reportBalance)}\nসহায়তা পেয়েছেন: ${money(reportBeneficiaries.length)} জন\n\nপ্রতিটি অনুদান ও ব্যয়ের হিসাব সংরক্ষণ করা হয়। সহযোগিতার জন্য ধন্যবাদ।\n#ShaheraFoundation #মানবতার_সেবায়`
+    : `SHAHERA FOUNDATION\nServing humanity, standing beside people.\n\nIncome & Expense Report: ${reportFrom} to ${reportTo}\nTotal donations/income: BDT ${money(reportIncome)}\nTotal expenses: BDT ${money(reportOutgo)}\nExpense breakdown:\n${categoryLines || '• No records'}\nNet balance for this period: BDT ${money(reportBalance)}\nPeople supported: ${money(reportBeneficiaries.length)}\n\nAll donations and expenses are recorded. Thank you for your support.\n#ShaheraFoundation`
   async function shareReport() {
     const text = makeReportText()
     setReportMessage('')
