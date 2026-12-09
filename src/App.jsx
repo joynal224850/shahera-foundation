@@ -26,6 +26,7 @@ const copy = {
     checkEmail: 'নিবন্ধন সফল হলে ইমেইল যাচাই করতে হতে পারে।',
     emailRequired: 'ইমেইল ও পাসওয়ার্ড দিয়ে আপাতত অ্যাকাউন্ট খুলুন। মোবাইল নম্বর প্রোফাইলে সংরক্ষিত হবে।',
     loading: 'লোড হচ্ছে…', language: 'English',
+    memberType: 'সাধারণ সদস্য', adminType: 'অ্যাডমিন আবেদন', adminRequestNote: 'অ্যাডমিন আবেদন করলে প্রধান অ্যাডমিন যাচাই করবেন। অনুমোদনের আগে সাধারণ সদস্য হিসেবেই অ্যাকাউন্ট থাকবে.',
   },
   en: {
     tagline: 'Serving humanity, standing beside people.',
@@ -45,6 +46,7 @@ const copy = {
     checkEmail: 'You may need to verify your email after registration.',
     emailRequired: 'For now, create an account with email and password. Your mobile number will be saved in your profile.',
     loading: 'Loading…', language: 'বাংলা',
+    memberType: 'Regular member', adminType: 'Admin application', adminRequestNote: 'The Super Admin will review admin applications. Your account remains a regular member until approved.',
   },
 }
 
@@ -62,6 +64,7 @@ function App() {
   const [members, setMembers] = useState([])
   const [approvals, setApprovals] = useState({})
   const [mode, setMode] = useState('signin')
+  const [signupKind, setSignupKind] = useState('member')
   const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' })
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -125,7 +128,7 @@ function App() {
         const { error } = await supabase.auth.signUp({
           email: form.email.trim(),
           password: form.password,
-          options: { data: { display_name: form.name.trim(), phone: form.phone.trim() } },
+          options: { data: { display_name: form.name.trim(), phone: form.phone.trim(), requested_role: signupKind === 'admin' ? 'admin' : 'member' } },
         })
         if (error) throw error
         setMessage(t.checkEmail)
@@ -194,7 +197,14 @@ function App() {
             <button className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setMessage('') }}>{t.signUp}</button>
           </div>
           <form onSubmit={submitAuth}>
-            {mode === 'signup' && <label>{t.name}<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoComplete="name" /></label>}
+            {mode === 'signup' && <>
+              <div className="tabs signup-kind">
+                <button type="button" className={signupKind === 'member' ? 'active' : ''} onClick={() => setSignupKind('member')}>{t.memberType}</button>
+                <button type="button" className={signupKind === 'admin' ? 'active' : ''} onClick={() => setSignupKind('admin')}>{t.adminType}</button>
+              </div>
+              {signupKind === 'admin' && <p className="hint">{t.adminRequestNote}</p>}
+              <label>{t.name}<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoComplete="name" /></label>
+            </>}
             <label>{t.email}<input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" /></label>
             {mode === 'signup' && <label>{t.phone}<input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} autoComplete="tel" placeholder="+8801XXXXXXXXX" /></label>}
             <label>{t.password}<input required minLength={8} type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} /></label>
