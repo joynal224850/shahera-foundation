@@ -64,8 +64,14 @@ export default function Management({ supabase, user, profile, lang }) {
   async function load() {
     if (!supabase || !user) return
     setBusy(true)
-    const own = await supabase.from('aid_requests').select('*').eq('created_by', user.id).order('created_at', { ascending: false })
+    const own = admin
+      ? await supabase.from('aid_requests').select('*').order('created_at', { ascending: false }).limit(100)
+      : await supabase.from('aid_requests').select('*').eq('created_by', user.id).order('created_at', { ascending: false })
     setRows((old) => ({ ...old, requests: own.data || [] }))
+    if (!admin) {
+      const publicActivities = await supabase.from('activities').select('*').eq('published', true).order('activity_date', { ascending: false })
+      setRows((old) => ({ ...old, activities: publicActivities.data || [] }))
+    }
     if (admin) {
       const tables = ['donations', 'expenses', 'beneficiaries', 'activities', 'volunteers']
       const results = await Promise.all(tables.map((table) => supabase.from(table).select('*').order('created_at', { ascending: false }).limit(100)))
@@ -108,7 +114,7 @@ export default function Management({ supabase, user, profile, lang }) {
   return <section className="management">
     <div className="management-head"><div><span className="eyebrow">{t.management}</span><h2>{admin ? t.management : t.requests}</h2></div><button className="outline" onClick={load}>{busy ? t.loading : '↻'}</button></div>
     <nav className="module-tabs">
-      {['requests', ...(admin ? ['donations','expenses','beneficiaries','activities','volunteers','members'] : [])].map((key) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => setTab(key)}>{t[key]}</button>)}
+      {['requests', 'activities', ...(admin ? ['donations','expenses','beneficiaries','volunteers','members'] : [])].map((key) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => setTab(key)}>{t[key]}</button>)}
     </nav>
 
     {tab === 'requests' && <div className="module-panel">
@@ -119,8 +125,10 @@ export default function Management({ supabase, user, profile, lang }) {
         <label>{t.details}<textarea required value={request.description} onChange={(e) => setRequest({ ...request, description: e.target.value })}/></label>
         <button className="primary" disabled={busy}>{t.send}</button>
       </form>
-      <h3>{t.myRequests}</h3><div className="record-list">{(rows.requests || []).map((r) => <article className="record" key={r.id}><strong>{t[r.request_type] || r.request_type}</strong><span>{r.area}</span><span className="status-pill">{t[r.status] || r.status}</span><small>{r.description}</small></article>)}{!rows.requests?.length && <p className="hint">{t.empty}</p>}</div>
+      <h3>{admin ? t.requests : t.myRequests}</h3><div className="record-list">{(rows.requests || []).map((r) => <article className="record" key={r.id}><strong>{t[r.request_type] || r.request_type} · {r.applicant_code}</strong><span>{r.area}</span>{admin ? <select aria-label={t.update} value={r.status} onChange={(e)=>updateRequest(r.id,e.target.value)}>{statuses.map((v)=><option key={v} value={v}>{t[v]}</option>)}</select> : <span className="status-pill">{t[r.status] || r.status}</span>}<small>{r.description}</small></article>)}{!rows.requests?.length && <p className="hint">{t.empty}</p>}</div>
     </div>}
+
+    {tab === 'activities' && !admin && <div className="module-panel"><h3>{t.activities}</h3><Records rows={rows.activities} render={(r)=><><b>{lang==='bn' ? r.title_bn : (r.title_en || r.title_bn)}</b><span>{r.activity_date}</span><small>{lang==='bn' ? r.details_bn : r.details_en}</small></>} empty={t.empty}/></div>}
 
     {admin && tab === 'donations' && <div className="module-panel">
       <div className="money-summary"><div><small>{t.totalIn}</small><strong>৳ {money(donationTotal)}</strong></div><div><small>{t.balance}</small><strong>৳ {money(donationTotal-expenseTotal)}</strong></div></div>
