@@ -49,8 +49,13 @@ const copy = {
 }
 
 function App() {
-  const [lang, setLang] = useState('bn')
+  const [lang, setLang] = useState(() => localStorage.getItem('shahera-language') === 'en' ? 'en' : 'bn')
   const t = copy[lang]
+
+  useEffect(() => {
+    localStorage.setItem('shahera-language', lang)
+    document.documentElement.lang = lang
+  }, [lang])
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
   const [approved, setApproved] = useState(false)
