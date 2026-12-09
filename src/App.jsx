@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import Management from './Management.jsx'
 import Market from './Market.jsx'
+import Contact from './Contact.jsx'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -278,6 +279,7 @@ function App() {
         </main>
       )}
 
+      <Contact supabase={supabase} user={session?.user || null} profile={profile} lang={lang} />
       <footer><span>{t.tagline}</span><small>© Shahera Foundation</small></footer>
     </div>
   )
