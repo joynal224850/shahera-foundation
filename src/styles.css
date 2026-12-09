@@ -34,3 +34,9 @@
 .topbar-actions{display:flex;align-items:center;gap:8px}.settings-button{border:1px solid #d7e3d9;border-radius:999px;padding:9px 13px;background:#fff;color:#205b45;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .settings-page{padding-top:4px}.settings-page .contact-card{margin-top:14px}
 @media(max-width:520px){.topbar-actions{gap:5px}.settings-button,.language{padding:8px 10px;font-size:12px}}
+
+
+.pinned-announcement{display:flex;align-items:flex-start;gap:15px;margin:0 0 24px;padding:18px 20px;border:1px solid #d8e8d9;border-left:5px solid #c49a35;border-radius:15px;background:linear-gradient(110deg,#fffdf5,#f4f8f1);box-shadow:0 6px 20px #183e2a0a}
+.pinned-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:#f5ecd2;font-size:21px}
+.pinned-copy{min-width:0}.pinned-tag{font-size:10px;font-weight:800;letter-spacing:.7px;color:#9a7426}.pinned-copy h2{font-size:19px;margin:4px 0 6px;color:#214b39}.pinned-copy p{margin:0;color:#53695d;font-size:13px;line-height:1.7}
+@media(max-width:520px){.pinned-announcement{padding:15px;gap:11px}.pinned-icon{width:36px;height:36px;flex-basis:36px}.pinned-copy h2{font-size:17px}}
