@@ -21,6 +21,9 @@ const copy = {
     members: 'নিবন্ধিত সদস্য', role: 'ভূমিকা', noMembers: 'এখনো কোনো সদস্য পাওয়া যায়নি।',
     setup: 'Supabase সংযোগের জন্য .env ফাইলে VITE_SUPABASE_URL ও VITE_SUPABASE_PUBLISHABLE_KEY দিন।',
     mission: 'সহযোগিতা • স্বচ্ছ হিসাব • সামাজিক উন্নয়ন',
+    pinnedTitle: 'সাপ্তাহিক আলোচনা পর্ব',
+    pinnedDesc: 'প্রতি সপ্তাহে যেদিন খাদ্য বিতরণ করা হবে, সেদিন একজন আমন্ত্রিত আলোচক উপস্থিত থাকবেন। তিনি মানবতা, সমাজসেবা ও মানুষের কল্যাণ নিয়ে সংক্ষিপ্ত আলোচনা করবেন।',
+    pinnedTag: 'হোম পেইজে পিন করা ঘোষণা',
     activities: 'কার্যক্রম', donations: 'অনুদান', expenses: 'ব্যয়', beneficiaries: 'সহায়তাপ্রাপ্ত',
     demoNote: 'এই প্রাথমিক সংস্করণে কার্যক্রমের সারাংশ দেখানো হচ্ছে। আর্থিক লেনদেন ও APK এখনো যুক্ত হয়নি।',
     error: 'অনুরোধ সম্পন্ন হয়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।',
@@ -41,6 +44,9 @@ const copy = {
     members: 'Registered members', role: 'Role', noMembers: 'No members found yet.',
     setup: 'Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to your .env file.',
     mission: 'Community support • Transparent accounts • Social development',
+    pinnedTitle: 'Weekly Discussion Session',
+    pinnedDesc: 'Every week, on the food distribution day, a guest speaker will join us for a short discussion about humanity, community service, and people’s well-being.',
+    pinnedTag: 'Pinned homepage announcement',
     activities: 'Activities', donations: 'Donations', expenses: 'Expenses', beneficiaries: 'People supported',
     demoNote: 'This first version shows a dashboard summary. Financial transactions and the Android APK are not connected yet.',
     error: 'The request could not be completed. Check the details and try again.',
@@ -207,6 +213,11 @@ function App() {
           <p className="mission">{t.mission}</p>
         </div>
         <div className="hero-art" aria-hidden="true"><span>শ</span><i>♥</i></div>
+      </section>
+
+      <section className="pinned-announcement" aria-label={t.pinnedTitle}>
+        <div className="pinned-icon">📌</div>
+        <div className="pinned-copy"><span className="pinned-tag">{t.pinnedTag}</span><h2>{t.pinnedTitle}</h2><p>{t.pinnedDesc}</p></div>
       </section>
 
       {!session ? (
