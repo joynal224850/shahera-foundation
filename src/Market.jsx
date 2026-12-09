@@ -8,6 +8,14 @@ const starterItems = [
   ['খাবারের প্যাকেট/প্লেট/চামচ', 60, 'পিস'],
 ]
 const units = ['কেজি', 'গ্রাম', 'মন', 'লিটার', 'পিস', 'সেট']
+const unitEnglish = ['kg', 'g', 'maund', 'L', 'pcs', 'set']
+const itemEnglish = {
+  'চাল': 'Rice', 'ডাল': 'Lentils', 'আলু': 'Potatoes', 'পেঁয়াজ': 'Onions',
+  'সয়াবিন তেল': 'Soybean oil', 'মিশ্র সবজি': 'Mixed vegetables',
+  'মুরগির মাংস': 'Chicken', 'রসুন': 'Garlic', 'আদা': 'Ginger',
+  'কাঁচা মরিচ': 'Green chilies', 'লবণ': 'Salt', 'মসলা (মোট)': 'Spices (set)',
+  'খাবারের প্যাকেট/প্লেট/চামচ': 'Food packets/plates/spoons',
+}
 const localToday = () => {
   const d = new Date()
   return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
@@ -97,9 +105,9 @@ export default function Market({ supabase, user, lang }) {
         <tbody>{rows.map((row) => {
           const line = row.unit_price === null || row.unit_price === '' ? null : Number(row.quantity) * Number(row.unit_price)
           return <tr key={row.id}>
-            <td><input className="market-name" value={row.item_name} onChange={(e) => setRows((old) => old.map((x) => x.id === row.id ? { ...x, item_name: e.target.value } : x))} onBlur={(e) => saveRow(row, { item_name: e.target.value })} /></td>
+            <td><input className="market-name" value={bn ? row.item_name : (itemEnglish[row.item_name] || row.item_name)} onChange={(e) => setRows((old) => old.map((x) => x.id === row.id ? { ...x, item_name: e.target.value } : x))} onBlur={(e) => { const shown = bn ? row.item_name : (itemEnglish[row.item_name] || row.item_name); if (e.target.value !== shown) saveRow(row, { item_name: e.target.value }) }} /></td>
             <td><input className="market-number" type="number" min="0.001" step="0.001" value={row.quantity} onChange={(e) => setRows((old) => old.map((x) => x.id === row.id ? { ...x, quantity: e.target.value } : x))} onBlur={(e) => saveRow(row, { quantity: Number(e.target.value) })} /></td>
-            <td><select value={row.unit} onChange={(e) => { setRows((old) => old.map((x) => x.id === row.id ? { ...x, unit: e.target.value } : x)); saveRow(row, { unit: e.target.value }) }}>{units.map((u) => <option key={u}>{u}</option>)}</select></td>
+            <td><select value={row.unit} onChange={(e) => { setRows((old) => old.map((x) => x.id === row.id ? { ...x, unit: e.target.value } : x)); saveRow(row, { unit: e.target.value }) }}>{units.map((u, i) => <option key={u} value={u}>{bn ? u : unitEnglish[i]}</option>)}</select></td>
             <td><input className="market-number" type="number" min="0" step="0.01" placeholder="—" value={row.unit_price ?? ''} onChange={(e) => setRows((old) => old.map((x) => x.id === row.id ? { ...x, unit_price: e.target.value } : x))} onBlur={(e) => saveRow(row, { unit_price: e.target.value === '' ? null : Number(e.target.value) })} /></td>
             <td className="market-line-total">{line === null ? '—' : money(line)}</td>
             <td><input aria-label={bn ? 'কেনা হয়েছে' : 'Bought'} type="checkbox" checked={Boolean(row.purchased)} onChange={() => toggleBought(row)} /></td>
