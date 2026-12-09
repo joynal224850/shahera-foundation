@@ -26,7 +26,7 @@ const copy = {
     error: 'অনুরোধ সম্পন্ন হয়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।',
     checkEmail: 'নিবন্ধন সফল হলে ইমেইল যাচাই করতে হতে পারে।',
     emailRequired: 'ইমেইল ও পাসওয়ার্ড দিয়ে আপাতত অ্যাকাউন্ট খুলুন। মোবাইল নম্বর প্রোফাইলে সংরক্ষিত হবে।',
-    loading: 'লোড হচ্ছে…', language: 'English',
+    loading: 'লোড হচ্ছে…', language: 'English', settings: 'সেটিংস',
     memberType: 'সাধারণ সদস্য', adminType: 'অ্যাডমিন আবেদন', adminRequestNote: 'অ্যাডমিন আবেদন করলে প্রধান অ্যাডমিন যাচাই করবেন। অনুমোদনের আগে সাধারণ সদস্য হিসেবেই অ্যাকাউন্ট থাকবে.', adminRequests: 'অ্যাডমিন হওয়ার আবেদন', noAdminRequests: 'কোনো অপেক্ষমাণ আবেদন নেই।', acceptAdmin: 'অ্যাডমিন অনুমোদন', rejectAdmin: 'প্রত্যাখ্যান', requestPending: 'অপেক্ষমাণ',
   },
   en: {
@@ -46,13 +46,14 @@ const copy = {
     error: 'The request could not be completed. Check the details and try again.',
     checkEmail: 'You may need to verify your email after registration.',
     emailRequired: 'For now, create an account with email and password. Your mobile number will be saved in your profile.',
-    loading: 'Loading…', language: 'বাংলা',
+    loading: 'Loading…', language: 'বাংলা', settings: 'Settings',
     memberType: 'Regular member', adminType: 'Admin application', adminRequestNote: 'The Super Admin will review admin applications. Your account remains a regular member until approved.', adminRequests: 'Admin role applications', noAdminRequests: 'No pending applications.', acceptAdmin: 'Approve as admin', rejectAdmin: 'Reject', requestPending: 'Pending',
   },
 }
 
 function App() {
   const [lang, setLang] = useState(() => localStorage.getItem('shahera-language') === 'en' ? 'en' : 'bn')
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const t = copy[lang]
 
   useEffect(() => {
@@ -194,7 +195,7 @@ function App() {
           <span className="brand-mark">শ</span>
           <span><strong>শাহেরা ফাউন্ডেশন</strong><small>SHAHERA FOUNDATION</small></span>
         </a>
-        <button className="language" onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}>{t.language}</button>
+        <div className="topbar-actions"><button className="settings-button" onClick={() => setSettingsOpen(!settingsOpen)} aria-expanded={settingsOpen}>⚙ {t.settings}</button><button className="language" onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}>{t.language}</button></div>
       </header>
 
       <section className="hero">
@@ -279,7 +280,7 @@ function App() {
         </main>
       )}
 
-      <Contact supabase={supabase} user={session?.user || null} profile={profile} lang={lang} />
+      {settingsOpen && <main className="content settings-page"><section className="welcome-card"><div><span className="eyebrow">{t.settings}</span><h2>{t.settings}</h2><p>{lang === 'bn' ? 'ভাষা ও যোগাযোগের সুবিধা এখান থেকে ব্যবহার করুন।' : 'Manage language and contact options here.'}</p></div><button className="outline" onClick={() => setSettingsOpen(false)}>{lang === 'bn' ? 'বন্ধ করুন' : 'Close'}</button></section><Contact supabase={supabase} user={session?.user || null} profile={profile} lang={lang} /></main>}
       <footer><span>{t.tagline}</span><small>© Shahera Foundation</small></footer>
     </div>
   )
