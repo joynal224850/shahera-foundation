@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 const words = {
   bn: {
-    title: 'যোগাযোগ করুন', intro: 'প্রশ্ন, অভিযোগ, পরামর্শ বা সহায়তার আবেদন পাঠান।',
+    title: 'যোগাযোগ করুন', intro: 'প্রশ্ন, অভিযোগ, পরামর্শ বা সহায়তার আবেদন পাঠান।', call: 'ফোন করুন', whatsapp: 'WhatsApp করুন',
     name: 'আপনার নাম', phone: 'মোবাইল নম্বর', email: 'ইমেইল (ঐচ্ছিক)',
     category: 'যোগাযোগের ধরন', general: 'সাধারণ যোগাযোগ', complaint: 'অভিযোগ',
     suggestion: 'পরামর্শ', aid_request: 'সহায়তার আবেদন', volunteer: 'স্বেচ্ছাসেবক হতে চাই',
@@ -17,7 +17,7 @@ const words = {
     privacy: 'আপনার যোগাযোগের তথ্য শুধু ফাউন্ডেশনের অনুমোদিত অ্যাডমিন দেখতে পারবেন।',
   },
   en: {
-    title: 'Contact us', intro: 'Send a question, complaint, suggestion, or request for assistance.',
+    title: 'Contact us', intro: 'Send a question, complaint, suggestion, or request for assistance.', call: 'Call us', whatsapp: 'WhatsApp us',
     name: 'Your name', phone: 'Mobile number', email: 'Email (optional)',
     category: 'Contact type', general: 'General enquiry', complaint: 'Complaint',
     suggestion: 'Suggestion', aid_request: 'Request for assistance', volunteer: 'Volunteer',
@@ -96,6 +96,7 @@ export default function Contact({ supabase, user, profile, lang = 'bn' }) {
       <div className="contact-heading">
         <div><span className="eyebrow">SHAHERA FOUNDATION</span><h2>{t.title}</h2><p>{t.intro}</p></div>
       </div>
+      <div className="contact-actions"><a href="tel:+8801845860707">{t.call}: +8801845860707</a><a href="https://wa.me/8801845860707" target="_blank" rel="noreferrer">{t.whatsapp}</a></div>
       <form className="contact-form" onSubmit={submitMessage}>
         <label>{t.name}<input required minLength={2} maxLength={120} value={form.sender_name} onChange={(e) => setForm({ ...form, sender_name: e.target.value })} /></label>
         <label>{t.phone}<input type="tel" maxLength={40} value={form.sender_phone} onChange={(e) => setForm({ ...form, sender_phone: e.target.value })} /></label>
