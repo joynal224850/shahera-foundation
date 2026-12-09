@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import Management from './Management.jsx'
 import Market from './Market.jsx'
 import Contact from './Contact.jsx'
+import WeeklyDiscussion from './WeeklyDiscussion.jsx'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -219,6 +220,8 @@ function App() {
         <div className="pinned-icon">📌</div>
         <div className="pinned-copy"><span className="pinned-tag">{t.pinnedTag}</span><h2>{t.pinnedTitle}</h2><p>{t.pinnedDesc}</p></div>
       </section>
+
+      <WeeklyDiscussion supabase={supabase} user={session?.user || null} isAdmin={isAdmin} lang={lang} />
 
       {!session ? (
         <section className="auth-card">
