@@ -77,7 +77,7 @@ export default function Management({ supabase, user, profile, lang }) {
     }
     if (admin) {
       const tables = ['donations', 'expenses', 'beneficiaries', 'activities', 'volunteers']
-      const results = await Promise.all(tables.map((table) => supabase.from(table).select('*').order('created_at', { ascending: false }).limit(100)))
+      const results = await Promise.all(tables.map((table) => supabase.from(table).select('*').order('created_at', { ascending: false })))
       setRows((old) => ({ ...old, ...Object.fromEntries(tables.map((table, i) => [table, results[i].data || []])) }))
       const { data: profiles } = await supabase.from('profiles').select('id,display_name,phone,role,created_at').order('created_at', { ascending: false })
       setMembers(profiles || [])
