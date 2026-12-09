@@ -26,7 +26,7 @@ const copy = {
     checkEmail: 'নিবন্ধন সফল হলে ইমেইল যাচাই করতে হতে পারে।',
     emailRequired: 'ইমেইল ও পাসওয়ার্ড দিয়ে আপাতত অ্যাকাউন্ট খুলুন। মোবাইল নম্বর প্রোফাইলে সংরক্ষিত হবে।',
     loading: 'লোড হচ্ছে…', language: 'English',
-    memberType: 'সাধারণ সদস্য', adminType: 'অ্যাডমিন আবেদন', adminRequestNote: 'অ্যাডমিন আবেদন করলে প্রধান অ্যাডমিন যাচাই করবেন। অনুমোদনের আগে সাধারণ সদস্য হিসেবেই অ্যাকাউন্ট থাকবে.',
+    memberType: 'সাধারণ সদস্য', adminType: 'অ্যাডমিন আবেদন', adminRequestNote: 'অ্যাডমিন আবেদন করলে প্রধান অ্যাডমিন যাচাই করবেন। অনুমোদনের আগে সাধারণ সদস্য হিসেবেই অ্যাকাউন্ট থাকবে.', adminRequests: 'অ্যাডমিন হওয়ার আবেদন', noAdminRequests: 'কোনো অপেক্ষমাণ আবেদন নেই।', acceptAdmin: 'অ্যাডমিন অনুমোদন', rejectAdmin: 'প্রত্যাখ্যান', requestPending: 'অপেক্ষমাণ',
   },
   en: {
     tagline: 'Serving humanity, standing beside people.',
@@ -46,7 +46,7 @@ const copy = {
     checkEmail: 'You may need to verify your email after registration.',
     emailRequired: 'For now, create an account with email and password. Your mobile number will be saved in your profile.',
     loading: 'Loading…', language: 'বাংলা',
-    memberType: 'Regular member', adminType: 'Admin application', adminRequestNote: 'The Super Admin will review admin applications. Your account remains a regular member until approved.',
+    memberType: 'Regular member', adminType: 'Admin application', adminRequestNote: 'The Super Admin will review admin applications. Your account remains a regular member until approved.', adminRequests: 'Admin role applications', noAdminRequests: 'No pending applications.', acceptAdmin: 'Approve as admin', rejectAdmin: 'Reject', requestPending: 'Pending',
   },
 }
 
@@ -63,6 +63,7 @@ function App() {
   const [approved, setApproved] = useState(false)
   const [members, setMembers] = useState([])
   const [approvals, setApprovals] = useState({})
+  const [adminRequests, setAdminRequests] = useState([])
   const [mode, setMode] = useState('signin')
   const [signupKind, setSignupKind] = useState('member')
   const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' })
@@ -110,6 +111,9 @@ function App() {
       .order('created_at', { ascending: false })
     if (error) { setMessage(error.message); return }
     const ids = (rows || []).map((row) => row.id)
+    const { data: roleRequests } = await supabase.from('admin_role_requests').select('id,user_id,status,requested_at').eq('status', 'pending').order('requested_at', { ascending: true })
+    const requestIds = (roleRequests || []).map((r) => r.user_id)
+    setAdminRequests((rows || []).filter((row) => requestIds.includes(row.id)).map((row) => ({ ...row, request: roleRequests.find((r) => r.user_id === row.id) })))
     const { data: flags } = ids.length
       ? await supabase.from('membership_approvals').select('user_id, approved').in('user_id', ids)
       : { data: [] }
@@ -142,6 +146,19 @@ function App() {
     } catch (error) {
       setMessage(error.message || t.error)
     } finally { setBusy(false) }
+  }
+
+  async function reviewAdminRequest(member, approveRequest) {
+    setMessage('')
+    if (!isSuperAdmin) return
+    if (approveRequest) {
+      const { error: roleError } = await supabase.rpc('set_foundation_member_role', { target_user_id: member.id, new_role: 'admin' })
+      if (roleError) { setMessage(roleError.message); return }
+    }
+    const { error } = await supabase.from('admin_role_requests').update({ status: approveRequest ? 'approved' : 'rejected', reviewed_by: session.user.id, reviewed_at: new Date().toISOString() }).eq('user_id', member.id)
+    if (error) { setMessage(error.message); return }
+    await loadMembers()
+    setMessage(lang === 'bn' ? (approveRequest ? 'অ্যাডমিন আবেদন অনুমোদিত হয়েছে।' : 'আবেদন প্রত্যাখ্যান করা হয়েছে।') : (approveRequest ? 'Admin application approved.' : 'Application rejected.'))
   }
 
   async function changeApproval(member, nextApproved) {
@@ -225,6 +242,20 @@ function App() {
           </section>
           <Management supabase={supabase} user={session.user} profile={profile} lang={lang} />
           {isAdmin && <Market supabase={supabase} user={session.user} lang={lang} />}
+          {isSuperAdmin && (
+            <section className="admin-card">
+              <div className="section-heading"><div><span className="eyebrow">{t.adminRequests}</span><h2>{t.adminRequests}</h2></div><button className="outline" onClick={loadMembers}>↻</button></div>
+              <div className="member-list">
+                {adminRequests.map((member) => <article className="member-row" key={member.id}>
+                  <div className="avatar">{(member.display_name || '?').slice(0, 1)}</div>
+                  <div className="member-info"><strong>{member.display_name || '—'}</strong><small>{member.phone || '—'}</small><small>{t.requestPending} · {new Date(member.request.requested_at).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-US')}</small></div>
+                  <button className="primary small" onClick={() => reviewAdminRequest(member, true)}>{t.acceptAdmin}</button>
+                  <button className="outline small" onClick={() => reviewAdminRequest(member, false)}>{t.rejectAdmin}</button>
+                </article>)}
+                {!adminRequests.length && <p className="hint">{t.noAdminRequests}</p>}
+              </div>
+            </section>
+          )}
           {isAdmin && (
             <section className="admin-card">
               <div className="section-heading"><div><span className="eyebrow">{t.admin}</span><h2>{t.members}</h2></div><button className="outline" onClick={loadMembers}>↻</button></div>
