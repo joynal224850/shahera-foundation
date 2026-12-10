@@ -139,7 +139,19 @@ function App() {
     if (!supabase) { setMessage(t.setup); return }
     setBusy(true)
     try {
-      if (mode === 'signup') {
+      if (mode === 'forgot') {
+        const { error } = await supabase.auth.resetPasswordForEmail(form.email.trim(), { redirectTo: window.location.origin })
+        if (error) throw error
+        setMessage(lang === 'bn' ? 'পাসওয়ার্ড পরিবর্তনের লিংক আপনার ইমেইলে পাঠানো হয়েছে। ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।' : 'A password reset link has been sent. Check your inbox and spam folder.')
+      } else if (recoveryMode || mode === 'reset') {
+        const { error } = await supabase.auth.updateUser({ password: form.password })
+        if (error) throw error
+        await supabase.auth.signOut()
+        setRecoveryMode(false)
+        setMode('signin')
+        setForm({ ...form, password: '' })
+        setMessage(lang === 'bn' ? 'নতুন পাসওয়ার্ড সেট হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।' : 'Your new password is set. Sign in with it now.')
+      } else if (mode === 'signup') {
         const { error } = await supabase.auth.signUp({
           email: form.email.trim(),
           password: form.password,
