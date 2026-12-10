@@ -74,6 +74,7 @@ function App() {
   const [approvals, setApprovals] = useState({})
   const [adminRequests, setAdminRequests] = useState([])
   const [mode, setMode] = useState('signin')
+  const [recoveryMode, setRecoveryMode] = useState(false)
   const [signupKind, setSignupKind] = useState('member')
   const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' })
   const [message, setMessage] = useState('')
@@ -91,6 +92,7 @@ function App() {
     })
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession)
+      if (_event === 'PASSWORD_RECOVERY') setRecoveryMode(true)
     })
     return () => listener.subscription.unsubscribe()
   }, [])
@@ -223,12 +225,13 @@ function App() {
 
       <WeeklyDiscussion supabase={supabase} user={session?.user || null} isAdmin={isAdmin} lang={lang} />
 
-      {!session ? (
+      {!session || recoveryMode ? (
         <section className="auth-card">
-          <div className="tabs">
+          {!recoveryMode && mode !== 'forgot' && <div className="tabs">
             <button className={mode === 'signin' ? 'active' : ''} onClick={() => { setMode('signin'); setMessage('') }}>{t.signIn}</button>
             <button className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setMessage('') }}>{t.signUp}</button>
-          </div>
+          </div>}
+          {(mode === 'forgot' || recoveryMode) && <div className="section-heading"><h2>{recoveryMode ? (lang === 'bn' ? 'নতুন পাসওয়ার্ড দিন' : 'Set a new password') : (lang === 'bn' ? 'পাসওয়ার্ড রিসেট' : 'Reset password')}</h2></div>}
           <form onSubmit={submitAuth}>
             {mode === 'signup' && <>
               <div className="tabs signup-kind">
@@ -240,10 +243,12 @@ function App() {
             </>}
             <label>{t.email}<input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" /></label>
             {mode === 'signup' && <label>{t.phone}<input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} autoComplete="tel" placeholder="+8801XXXXXXXXX" /></label>}
-            <label>{t.password}<input required minLength={8} type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} /></label>
-            <button className="primary full" disabled={busy}>{busy ? t.loading : mode === 'signup' ? t.submitUp : t.submitIn}</button>
+            {mode !== 'forgot' && <label>{recoveryMode || mode === 'reset' ? (lang === 'bn' ? 'নতুন পাসওয়ার্ড' : 'New password') : t.password}<input required minLength={8} type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} autoComplete={mode === 'signup' || recoveryMode || mode === 'reset' ? 'new-password' : 'current-password'} /></label>}
+            <button className="primary full" disabled={busy}>{busy ? t.loading : mode === 'forgot' ? (lang === 'bn' ? 'রিসেট লিংক পাঠান' : 'Send reset link') : recoveryMode || mode === 'reset' ? (lang === 'bn' ? 'নতুন পাসওয়ার্ড সংরক্ষণ' : 'Save new password') : mode === 'signup' ? t.submitUp : t.submitIn}</button>
           </form>
           {mode === 'signup' && <p className="hint">{t.emailRequired}</p>}
+          {!recoveryMode && mode === 'signin' && <button type="button" className="text-link" onClick={() => { setMode('forgot'); setMessage('') }}>{lang === 'bn' ? 'পাসওয়ার্ড ভুলে গেছেন?' : 'Forgot password?'}</button>}
+          {mode === 'forgot' && <button type="button" className="text-link" onClick={() => { setMode('signin'); setMessage('') }}>{lang === 'bn' ? 'লগইনে ফিরে যান' : 'Back to sign in'}</button>}
           {message && <p className="notice" role="status">{message}</p>}
         </section>
       ) : (
